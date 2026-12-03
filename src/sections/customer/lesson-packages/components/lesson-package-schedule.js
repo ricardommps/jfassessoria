@@ -6,6 +6,7 @@ import PendingActionsIcon from '@mui/icons-material/PendingActions';
 import { LoadingButton } from '@mui/lab';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
@@ -18,6 +19,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Unstable_Grid2';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -190,6 +192,7 @@ function LessonClassActions({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmPending, setConfirmPending] = useState(false);
   const [editDate, setEditDate] = useState(parseDate(lessonClass?.scheduledDate));
+  const [editTime, setEditTime] = useState(lessonClass?.scheduledTime?.slice(0, 5) || '');
   const finishClass = useFinishLessonPackageClass(customerId, packageId);
   const updateClass = useUpdateLessonPackageClass(customerId, packageId);
   const cancelClass = useCancelLessonPackageClass(customerId, packageId);
@@ -211,7 +214,13 @@ function LessonClassActions({
     }
   };
 
+  const isEditTimeInvalid = Boolean(editTime) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(editTime);
+
   const handleEdit = async () => {
+    if (isEditTimeInvalid) {
+      enqueueSnackbar('Informe um horário válido.', { variant: 'warning' });
+      return;
+    }
     if (isEditDateInvalid) {
       enqueueSnackbar('Selecione uma data dentro do período do pacote.', {
         variant: 'warning',
@@ -220,16 +229,18 @@ function LessonClassActions({
     }
 
     try {
+      const payload = { scheduledDate: formatDateToApi(editDate) };
+      if (editTime !== (lessonClass?.scheduledTime?.slice(0, 5) || '')) {
+        payload.scheduledTime = editTime || null;
+      }
       await updateClass.mutateAsync({
         classId: lessonClass.id,
-        payload: {
-          scheduledDate: formatDateToApi(editDate),
-        },
+        payload,
       });
-      enqueueSnackbar('Aula remarcada com sucesso!', { variant: 'success' });
+      enqueueSnackbar('Aula atualizada com sucesso!', { variant: 'success' });
       setConfirmEdit(false);
     } catch (error) {
-      enqueueSnackbar(error?.message || 'Não foi possível remarcar a aula.', {
+      enqueueSnackbar(error?.message || 'Não foi possível atualizar a aula.', {
         variant: 'error',
       });
     }
@@ -269,6 +280,7 @@ function LessonClassActions({
         <MenuItem
           onClick={() => {
             setEditDate(parseDate(lessonClass?.scheduledDate));
+            setEditTime(lessonClass?.scheduledTime?.slice(0, 5) || '');
             setConfirmEdit(true);
             popover.onClose();
           }}
@@ -320,7 +332,7 @@ function LessonClassActions({
         content={
           <Stack spacing={2}>
             <Typography variant="body2">
-              Selecione a nova data da aula. A data precisa estar dentro do período do pacote.
+              Edite a data e o horário da aula. A data precisa estar dentro do período do pacote.
             </Typography>
 
             <DatePicker
@@ -340,13 +352,39 @@ function LessonClassActions({
                 },
               }}
             />
+
+            <TextField
+              label="Horário (opcional)"
+              type="time"
+              value={editTime}
+              onChange={(event) => setEditTime(event.target.value)}
+              disabled={updateClass.isPending}
+              error={isEditTimeInvalid}
+              helperText={
+                isEditTimeInvalid
+                  ? 'Informe um horário válido.'
+                  : 'Deixe vazio para manter a aula sem horário.'
+              }
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ step: 60 }}
+              fullWidth
+            />
+            <Box>
+              <Button
+                size="small"
+                onClick={() => setEditTime('')}
+                disabled={!editTime || updateClass.isPending}
+              >
+                Remover horário
+              </Button>
+            </Box>
           </Stack>
         }
         action={
           <LoadingButton
             variant="contained"
             loading={updateClass.isPending}
-            disabled={isEditDateInvalid}
+            disabled={isEditDateInvalid || isEditTimeInvalid}
             onClick={handleEdit}
           >
             Salvar
