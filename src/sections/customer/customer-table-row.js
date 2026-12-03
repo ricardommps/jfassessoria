@@ -2,6 +2,7 @@
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import MonitorWeightIcon from '@mui/icons-material/MonitorWeight';
 import Avatar from '@mui/material/Avatar';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -122,6 +123,15 @@ export default function CustomerTableRow({ row, selected, setCustomerSelected })
             >
               <CalendarMonthIcon sx={{ mr: 1 }} />
               Pacotes de aulas
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                popover.onClose();
+                router.push(paths.dashboard.customer.anthropometry(row.id));
+              }}
+            >
+              <MonitorWeightIcon sx={{ mr: 1 }} />
+              Avaliação antropométrica
             </MenuItem>
             <MenuItem
               onClick={() => {

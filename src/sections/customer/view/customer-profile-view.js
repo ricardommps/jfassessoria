@@ -1,4 +1,5 @@
 'use client';
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Container from '@mui/material/Container';
 import Tab from '@mui/material/Tab';
@@ -8,7 +9,7 @@ import CustomBreadcrumbs from 'src/components/custom-breadcrumbs';
 import Iconify from 'src/components/iconify';
 import { useSnackbar } from 'src/components/snackbar';
 import useCustomer from 'src/hooks/use-customer';
-import { useParams } from 'src/routes/hook';
+import { useParams, useRouter } from 'src/routes/hook';
 import { paths } from 'src/routes/paths';
 
 import Anamnese from '../anamnese';
@@ -44,6 +45,16 @@ const TABS = [
     label: 'Anamnese',
     icon: <Iconify icon="ri:health-book-fill" width={24} />,
   },
+  {
+    value: 'lesson-packages',
+    label: 'Pacotes de aulas',
+    icon: <Iconify icon="solar:calendar-bold" width={24} />,
+  },
+  {
+    value: 'anthropometry',
+    label: 'Avaliação antropométrica',
+    icon: <Iconify icon="solar:clipboard-heart-bold" width={24} />,
+  },
 ];
 
 export default function CustomerProfileView() {
@@ -52,13 +63,25 @@ export default function CustomerProfileView() {
   const { enqueueSnackbar } = useSnackbar();
   const [loading, setLoading] = useState(false);
   const params = useParams();
+  const router = useRouter();
   const { id } = params;
 
   const [currentTab, setCurrentTab] = useState('profile');
 
-  const handleChangeTab = useCallback((event, newValue) => {
-    setCurrentTab(newValue);
-  }, []);
+  const handleChangeTab = useCallback(
+    (event, newValue) => {
+      if (newValue === 'lesson-packages') {
+        router.push(paths.dashboard.customer.lessonPackages(id));
+        return;
+      }
+      if (newValue === 'anthropometry') {
+        router.push(paths.dashboard.customer.anthropometry(id));
+        return;
+      }
+      setCurrentTab(newValue);
+    },
+    [id, router],
+  );
 
   useEffect(() => {
     if (id) {
@@ -106,26 +129,24 @@ export default function CustomerProfileView() {
           mb: { xs: 3, md: 5 },
         }}
       />
-      <Card
-        sx={{
-          mb: 3,
-          height: 240,
-        }}
-      >
-        <ProfileCover name={customer?.name} avatar={customer?.avatar} />
+      <Card sx={{ mb: 3 }}>
+        <Box sx={{ position: 'relative', height: 240, overflow: 'hidden' }}>
+          <ProfileCover name={customer?.name} avatar={customer?.avatar} />
+        </Box>
         <Tabs
           value={currentTab}
           onChange={handleChangeTab}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
             width: 1,
-            bottom: 0,
-            zIndex: 9,
-            position: 'absolute',
             bgcolor: 'background.paper',
             [`& .${tabsClasses.flexContainer}`]: {
-              pr: { md: 3 },
+              px: { xs: 1, md: 3 },
+              minWidth: 'max-content',
               justifyContent: {
-                sm: 'center',
+                xs: 'flex-start',
                 md: 'flex-end',
               },
             },

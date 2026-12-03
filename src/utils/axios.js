@@ -61,6 +61,7 @@ export const JF_APP_ENDPOINTS = {
   comments: '/api/v2/comments',
   media: '/api/v2/media',
   lessonPackages: '/api/v2/customer-lesson-packages',
+  anthropometry: '/api/v2/anthropometry',
 };
 
 export const API_ENDPOINTS = {
