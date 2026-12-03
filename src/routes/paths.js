@@ -33,6 +33,8 @@ export const paths = {
       edit: (id) => `${ROOTS.DASHBOARD}/customer/edit/${id}`,
       program: (id) => `${ROOTS.DASHBOARD}/customer/program/${id}`,
       lessonPackages: (id) => `${ROOTS.DASHBOARD}/customer/lesson-packages/${id}`,
+      anthropometry: (id) => `${ROOTS.DASHBOARD}/customer/anthropometry/${id}`,
+      anthropometryNew: (id) => `${ROOTS.DASHBOARD}/customer/anthropometry/${id}/new`,
       lessonPackagesNew: (id) => `${ROOTS.DASHBOARD}/customer/lesson-packages/${id}/new`,
     },
     metrics: {
