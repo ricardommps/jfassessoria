@@ -71,6 +71,46 @@ export default function AnthropometryCreateView() {
   const [editOpen, setEditOpen] = useState(false);
   const [editReason, setEditReason] = useState('');
   const { enqueueSnackbar } = useSnackbar();
+  const keepScreenAwake = !!form && !loading && !loadError && !readOnly;
+
+  useEffect(() => {
+    if (!keepScreenAwake || !navigator.wakeLock) return undefined;
+
+    let screenLock;
+    let requesting = false;
+    let disposed = false;
+
+    async function requestScreenLock() {
+      if (requesting || document.visibilityState !== 'visible') return;
+      if (screenLock && !screenLock.released) return;
+
+      requesting = true;
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        if (disposed || document.visibilityState !== 'visible') {
+          await lock.release();
+        } else {
+          screenLock = lock;
+        }
+      } catch {
+        // The browser or device can deny the lock, including in low-power mode.
+      } finally {
+        requesting = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', requestScreenLock);
+    requestScreenLock();
+
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', requestScreenLock);
+      if (screenLock && !screenLock.released) {
+        screenLock.release().catch(() => undefined);
+      }
+    };
+  }, [keepScreenAwake]);
+
   useEffect(
     () => () => {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
