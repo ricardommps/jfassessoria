@@ -65,7 +65,8 @@ export default function AnthropometryCreateView() {
     previewError,
     pdf,
   } = state;
-  const [pdfUrl, setPdfUrl] = useState('');
+  const [pdfPreview, setPdfPreview] = useState(null);
+  const pdfUrl = pdfPreview?.url;
   const [openingPdf, setOpeningPdf] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editReason, setEditReason] = useState('');
@@ -80,11 +81,18 @@ export default function AnthropometryCreateView() {
   const locked = !!preview?.selection?.preferredProtocol && !preview.selection.selectionRequired;
   const variant = selected?.variants.find((item) => item.equationSex === form?.equationSex);
   const working = !!busy || openingPdf;
+  const canSharePdf =
+    !!pdfPreview &&
+    typeof navigator.share === 'function' &&
+    navigator.canShare?.({ files: [pdfPreview.file] });
+
   async function openPdf() {
     if (openingPdf) return;
     setOpeningPdf(true);
     try {
-      setPdfUrl(URL.createObjectURL(await downloadAnthropometryPdf(record.id, record.version)));
+      const blob = await downloadAnthropometryPdf(record.id, record.version);
+      const file = new File([blob], assessmentPdfFilename(record), { type: 'application/pdf' });
+      setPdfPreview({ file, url: URL.createObjectURL(file) });
     } catch (error) {
       enqueueSnackbar(apiErrorMessage(error, 'Não foi possível abrir o PDF.'), {
         variant: 'error',
@@ -93,6 +101,19 @@ export default function AnthropometryCreateView() {
       setOpeningPdf(false);
     }
   }
+
+  async function sharePdf() {
+    try {
+      await navigator.share({ files: [pdfPreview.file] });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        enqueueSnackbar('Não foi possível compartilhar o PDF. Baixe o arquivo para enviar.', {
+          variant: 'error',
+        });
+      }
+    }
+  }
+
   const input = (path, label, options = {}) => {
     const [group, key] = path.split('.');
     const value = key ? form[group][key] : form[path];
@@ -673,21 +694,26 @@ export default function AnthropometryCreateView() {
           </Button>
         </DialogActions>
       </Dialog>
-      <Dialog fullWidth maxWidth="lg" open={!!pdfUrl} onClose={() => setPdfUrl('')}>
+      <Dialog fullWidth maxWidth="lg" open={!!pdfPreview} onClose={() => setPdfPreview(null)}>
         <DialogTitle>PDF da avaliação</DialogTitle>
         <DialogContent>
           <Box
             component="iframe"
             title="Prévia do PDF da avaliação antropométrica"
-            src={pdfUrl || undefined}
+            src={pdfUrl ? `${pdfUrl}#toolbar=0` : undefined}
             sx={{ width: 1, height: '70vh', border: 0 }}
           />
         </DialogContent>
         <DialogActions>
-          <Button component="a" href={pdfUrl || undefined} download={assessmentPdfFilename(record)}>
+          {canSharePdf && (
+            <Button onClick={sharePdf} startIcon={<Iconify icon="solar:share-bold" />}>
+              Compartilhar PDF
+            </Button>
+          )}
+          <Button component="a" href={pdfUrl} download={pdfPreview?.file.name}>
             Baixar PDF
           </Button>
-          <Button onClick={() => setPdfUrl('')}>Fechar</Button>
+          <Button onClick={() => setPdfPreview(null)}>Fechar</Button>
         </DialogActions>
       </Dialog>
     </Container>
