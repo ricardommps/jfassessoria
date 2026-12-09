@@ -62,7 +62,14 @@ export default function CustomerTableRow({ row, selected, setCustomerSelected })
     <>
       <TableRow hover selected={selected}>
         <TableCell sx={{ display: 'flex', alignItems: 'center', padding: '23px' }}>
-          <Avatar alt={row.name} src={row.avatar ? row.avatar : row.name} sx={{ mr: 2 }} />
+          <Avatar alt={row.name} src={row.avatar?.trim() || undefined} sx={{ mr: 2 }}>
+            {row.name
+              ?.trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => word.charAt(0).toUpperCase())
+              .join('')}
+          </Avatar>
           <ListItemText
             primary={row.name}
             secondary={row.email}
