@@ -1,393 +1,168 @@
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import { m } from 'framer-motion';
-// components
-import { MotionViewport, varFade } from 'src/components/animate';
+import Typography from '@mui/material/Typography';
 
-// ----------------------------------------------------------------------
+const PRIVACY_EMAIL = 'ricardommps@gmail.com';
+
+// Keep this notice aligned with the features and data processing actually available in Foltz.
+// Garmin is described as planned until the integration is implemented and approved.
+export const PRIVACY_SECTIONS = [
+  {
+    id: 'responsavel',
+    title: '1. Responsável e contato',
+    paragraphs: [
+      'A Foltz Assessoria Esportiva é operada pela empresa 58.756.137 JOANA FOLTZ MULLER - ME, inscrita no CNPJ sob o nº 58.756.137/0001-50, cuja responsável legal é Joana Foltz Muller. A empresa é a controladora dos dados pessoais utilizados na prestação de seus serviços de assessoria, no aplicativo Foltz e na plataforma web jfassessoria.',
+      'Os profissionais autorizados da assessoria utilizam essas informações para atender e acompanhar seus alunos.',
+      'Dúvidas, solicitações de acesso, correção ou exclusão de dados e outras questões de privacidade podem ser encaminhadas ao contato indicado no final desta página.',
+    ],
+  },
+  {
+    id: 'dados',
+    title: '2. Quais dados são tratados',
+    paragraphs: [
+      'Conforme os serviços utilizados e as informações fornecidas por você ou pelo profissional responsável, o tratamento pode abranger:',
+    ],
+    items: [
+      'Cadastro e perfil: nome, e-mail, telefone, data de nascimento, foto e informações necessárias à identificação e ao atendimento do aluno.',
+      'Treinos e atividades: programas prescritos, exercícios, séries, repetições, cargas, duração, distância, ritmo, provas, percepção de esforço e feedbacks registrados.',
+      'Avaliações e saúde: anamnese, limitações informadas, massa corporal, altura, perimetrias, dobras cutâneas, índices calculados, interpretação e conclusão profissional e relatórios em PDF. Informações referentes à saúde são dados pessoais sensíveis.',
+      'Serviços contratados: pacotes de aulas, agendamentos, presença, faturas e informações de acompanhamento dos pagamentos, conforme os recursos utilizados.',
+      'Dados técnicos: registros de acesso e erros, informações do dispositivo e do navegador e identificadores necessários ao funcionamento, à segurança e ao envio de notificações, quando habilitadas.',
+      'Integrações opcionais: identificadores da conta conectada, autorizações e dados disponibilizados pelo serviço integrado, de acordo com as permissões concedidas.',
+    ],
+  },
+  {
+    id: 'finalidades',
+    title: '3. Finalidades e bases legais',
+    paragraphs: [
+      'Os dados são utilizados para administrar sua conta e os serviços contratados, prescrever e acompanhar treinos, registrar avaliações e evolução, disponibilizar relatórios, organizar aulas e encaminhar comunicações relacionadas ao atendimento. Registros técnicos também podem ser utilizados para suporte, prevenção de uso indevido e correção de falhas.',
+      'Para dados pessoais comuns, as bases legais aplicáveis podem incluir a execução do contrato ou de procedimentos relacionados ao serviço, o cumprimento de obrigações legais, o exercício regular de direitos e o consentimento, conforme a finalidade. O tratamento de dados sensíveis deve observar as hipóteses específicas do artigo 11 da LGPD; quando depender de consentimento, este deve ser específico e destacado.',
+      'A leitura desta política, por si só, não representa consentimento para todas as operações. Quando uma funcionalidade depender de autorização ou consentimento, eles devem ser solicitados separadamente. A ausência de dados necessários pode impedir a prestação do serviço ou o uso do recurso correspondente.',
+    ],
+  },
+  {
+    id: 'compartilhamento',
+    title: '4. Acesso e compartilhamento',
+    paragraphs: [
+      'Os dados necessários ao atendimento são acessados pelos profissionais e responsáveis autorizados da assessoria. Fornecedores de hospedagem, armazenamento, comunicação, notificações e diagnóstico podem processar informações para viabilizar o funcionamento da plataforma, conforme a atividade desempenhada.',
+      'Também pode haver compartilhamento com serviços que você decidir conectar e com autoridades quando houver obrigação legal ou determinação válida. O envio de um relatório ou resultado por iniciativa do próprio aluno fica sujeito ao destino escolhido por ele. Você pode solicitar informações sobre os compartilhamentos relacionados aos seus dados pelo contato de privacidade.',
+    ],
+  },
+  {
+    id: 'integracoes',
+    title: '5. Integrações e Garmin Connect',
+    paragraphs: [
+      'A conexão com serviços externos é opcional e depende da sua autorização no serviço correspondente. Cada fornecedor também possui sua própria política de privacidade. As informações acessadas devem ficar restritas às permissões concedidas e às finalidades informadas na conexão.',
+      'A integração com Garmin Connect está em preparação. Enquanto ela não estiver disponível e você não autorizar a conexão, a Foltz não acessará sua conta Garmin por essa integração. A finalidade prevista é enviar treinos estruturados prescritos pela assessoria ao Garmin Connect, para sincronização com dispositivos compatíveis.',
+      'Se a importação de atividades realizadas for disponibilizada, o fluxo de conexão e esta política deverão informar os dados efetivamente recebidos, como tipo de atividade, data, duração, distância, ritmo e outras métricas autorizadas, antes do início desse tratamento. Esses dados serão destinados ao acompanhamento do treino e da evolução pelo aluno e pelos profissionais autorizados da assessoria.',
+      'A autorização será realizada no ambiente da Garmin, sem solicitar que você informe sua senha Garmin à Foltz. A conexão poderá envolver o armazenamento de identificadores e credenciais de autorização para manter a integração. As condições de proteção, revogação e descarte dessas credenciais deverão acompanhar a disponibilização do recurso.',
+      'Você pode gerenciar ou revogar autorizações no serviço de origem e solicitar à Foltz a interrupção da integração e a exclusão dos dados importados. Revogar a conexão não equivale, por si só, a excluir os registros já recebidos: a solicitação de exclusão deve ser tratada conforme as regras de retenção e os direitos descritos nesta política.',
+    ],
+  },
+  {
+    id: 'armazenamento',
+    title: '6. Armazenamento, retenção e exclusão',
+    paragraphs: [
+      'Os dados são mantidos pelo período necessário às finalidades do atendimento, à manutenção do histórico solicitado e ao cumprimento de obrigações legais ou ao exercício regular de direitos. O prazo depende da categoria do dado e da finalidade; você pode solicitar informações sobre os critérios aplicáveis aos seus registros.',
+      'Ao solicitar o encerramento da conta ou a exclusão de informações, a Foltz avaliará quais registros podem ser eliminados e quais precisam ser conservados nas hipóteses permitidas pela LGPD. Eventual retenção e seu fundamento devem ser informados ao titular. Cópias de segurança podem seguir ciclos próprios de substituição e descarte, com acesso restrito.',
+    ],
+  },
+  {
+    id: 'seguranca',
+    title: '7. Segurança e processamento no exterior',
+    paragraphs: [
+      'A proteção dos dados envolve medidas técnicas e administrativas compatíveis com o serviço, incluindo autenticação e restrição de acesso aos recursos da plataforma. Nenhum sistema oferece garantia absoluta contra incidentes. Se identificar uso indevido da sua conta ou exposição de dados, entre em contato para que a situação seja apurada.',
+      'O uso de fornecedores de infraestrutura ou integrações pode envolver armazenamento ou processamento fora do Brasil. Quando ocorrer transferência internacional, devem ser observadas as hipóteses e garantias exigidas pela LGPD e pela regulamentação aplicável. Você pode solicitar informações sobre os fornecedores e as transferências relacionadas aos seus dados.',
+    ],
+  },
+  {
+    id: 'direitos',
+    title: '8. Seus direitos e como exercê-los',
+    paragraphs: [
+      'Nos termos da LGPD e respeitadas as condições aplicáveis a cada direito, você pode solicitar:',
+    ],
+    items: [
+      'Confirmação de tratamento e acesso aos seus dados pessoais.',
+      'Correção de informações incompletas, inexatas ou desatualizadas.',
+      'Anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a legislação.',
+      'Portabilidade dos dados, nos termos da regulamentação aplicável.',
+      'Informações sobre compartilhamentos e sobre as consequências de não fornecer consentimento.',
+      'Revogação do consentimento e eliminação dos dados tratados com base nele, ressalvadas as hipóteses legais de conservação.',
+      'Revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, quando aplicável.',
+      'Oposição a tratamento irregular e apresentação de reclamação à Autoridade Nacional de Proteção de Dados (ANPD).',
+    ],
+    closing:
+      'Encaminhe seu pedido ao e-mail abaixo, informando o nome e o e-mail vinculado à conta e descrevendo a solicitação. Para proteger seus dados, poderá ser necessária a confirmação da sua identidade. Não envie senhas ou documentos sensíveis sem orientação. O atendimento de direitos é gratuito e observará os prazos legais aplicáveis.',
+  },
+  {
+    id: 'permissoes',
+    title: '9. Permissões, armazenamento local e menores',
+    paragraphs: [
+      'Conforme os recursos utilizados, o aplicativo pode solicitar acesso a fotos, câmera, arquivos ou notificações. Você pode gerenciar essas permissões nas configurações do dispositivo. O site e o aplicativo também podem armazenar informações de sessão e preferências localmente; removê-las pode exigir um novo acesso à conta.',
+      'Quando houver atendimento a crianças ou adolescentes, o tratamento de seus dados deverá observar seu melhor interesse, as regras específicas da LGPD e a participação do responsável legal quando necessária. O responsável pode utilizar o contato de privacidade para esclarecer o atendimento e exercer os direitos relativos aos dados do menor.',
+    ],
+  },
+  {
+    id: 'atualizacoes',
+    title: '10. Alterações desta política',
+    paragraphs: [
+      'Esta política pode ser atualizada para refletir mudanças no serviço e nas operações de tratamento. A data da versão vigente aparece no início da página. Mudanças relevantes devem ser comunicadas pelos canais de atendimento ou pela plataforma; quando necessário, uma nova autorização ou consentimento deverá ser solicitado antes do novo tratamento.',
+    ],
+  },
+];
 
 export default function PrivacyPage() {
   return (
-    <Stack component={MotionViewport} spacing={5}>
-      <m.h1>Privacy Policy</m.h1>
-      <m.p>Last updated: August 20, 2025</m.p>
-      <p>
-        This Privacy Policy describes Our policies and procedures on the collection, use and
-        disclosure of Your information when You use the Service and tells You about Your privacy
-        rights and how the law protects You.
-      </p>
-      <p>
-        We use Your Personal data to provide and improve the Service. By using the Service, You
-        agree to the collection and use of information in accordance with this Privacy Policy. This
-        Privacy Policy has been created with the help of the{' '}
-        <a href="https://www.privacypolicies.com/privacy-policy-generator/" target="_blank">
-          Privacy Policy Generator
-        </a>
-        .
-      </p>
-      <h2>Interpretation and Definitions</h2>
-      <h3>Interpretation</h3>
-      <p>
-        The words of which the initial letter is capitalized have meanings defined under the
-        following conditions. The following definitions shall have the same meaning regardless of
-        whether they appear in singular or in plural.
-      </p>
-      <h3>Definitions</h3>
-      <p>For the purposes of this Privacy Policy:</p>
-      <ul>
-        <li>
-          <p>
-            <strong>Account</strong> means a unique account created for You to access our Service or
-            parts of our Service.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Affiliate</strong> means an entity that controls, is controlled by or is under
-            common control with a party, where &quot;control&quot; means ownership of 50% or more of
-            the shares, equity interest or other securities entitled to vote for election of
-            directors or other managing authority.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Application</strong> refers to Foltz Assessoria esportiva, the software program
-            provided by the Company.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;,
-            &quot;Us&quot; or &quot;Our&quot; in this Agreement) refers to Foltz Assessoria
-            esportiva.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Country</strong> refers to: Brazil
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Device</strong> means any device that can access the Service such as a computer,
-            a cellphone or a digital tablet.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Personal Data</strong> is any information that relates to an identified or
-            identifiable individual.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Service</strong> refers to the Application.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Service Provider</strong> means any natural or legal person who processes the
-            data on behalf of the Company. It refers to third-party companies or individuals
-            employed by the Company to facilitate the Service, to provide the Service on behalf of
-            the Company, to perform services related to the Service or to assist the Company in
-            analyzing how the Service is used.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>Usage Data</strong> refers to data collected automatically, either generated by
-            the use of the Service or from the Service infrastructure itself (for example, the
-            duration of a page visit).
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>You</strong> means the individual accessing or using the Service, or the
-            company, or other legal entity on behalf of which such individual is accessing or using
-            the Service, as applicable.
-          </p>
-        </li>
-      </ul>
-      <h2>Collecting and Using Your Personal Data</h2>
-      <h3>Types of Data Collected</h3>
-      <h4>Personal Data</h4>
-      <p>
-        While using Our Service, We may ask You to provide Us with certain personally identifiable
-        information that can be used to contact or identify You. Personally identifiable information
-        may include, but is not limited to:
-      </p>
-      <ul>
-        <li>
-          <p>Email address</p>
-        </li>
-        <li>
-          <p>Usage Data</p>
-        </li>
-      </ul>
-      <h4>Usage Data</h4>
-      <p>Usage Data is collected automatically when using the Service.</p>
-      <p>
-        Usage Data may include information such as Your Device's Internet Protocol address (e.g. IP
-        address), browser type, browser version, the pages of our Service that You visit, the time
-        and date of Your visit, the time spent on those pages, unique device identifiers and other
-        diagnostic data.
-      </p>
-      <p>
-        When You access the Service by or through a mobile device, We may collect certain
-        information automatically, including, but not limited to, the type of mobile device You use,
-        Your mobile device unique ID, the IP address of Your mobile device, Your mobile operating
-        system, the type of mobile Internet browser You use, unique device identifiers and other
-        diagnostic data.
-      </p>
-      <p>
-        We may also collect information that Your browser sends whenever You visit our Service or
-        when You access the Service by or through a mobile device.
-      </p>
-      <h4>Information Collected while Using the Application</h4>
-      <p>
-        While using Our Application, in order to provide features of Our Application, We may
-        collect, with Your prior permission:
-      </p>
-      <ul>
-        <li>Pictures and other information from your Device's camera and photo library</li>
-      </ul>
-      <p>
-        We use this information to provide features of Our Service, to improve and customize Our
-        Service. The information may be uploaded to the Company's servers and/or a Service
-        Provider's server or it may be simply stored on Your device.
-      </p>
-      <p>
-        You can enable or disable access to this information at any time, through Your Device
-        settings.
-      </p>
-      <h3>Use of Your Personal Data</h3>
-      <p>The Company may use Personal Data for the following purposes:</p>
-      <ul>
-        <li>
-          <p>
-            <strong>To provide and maintain our Service</strong>, including to monitor the usage of
-            our Service.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>To manage Your Account:</strong> to manage Your registration as a user of the
-            Service. The Personal Data You provide can give You access to different functionalities
-            of the Service that are available to You as a registered user.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>For the performance of a contract:</strong> the development, compliance and
-            undertaking of the purchase contract for the products, items or services You have
-            purchased or of any other contract with Us through the Service.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>To contact You:</strong> To contact You by email, telephone calls, SMS, or other
-            equivalent forms of electronic communication, such as a mobile application's push
-            notifications regarding updates or informative communications related to the
-            functionalities, products or contracted services, including the security updates, when
-            necessary or reasonable for their implementation.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>To provide You</strong> with news, special offers and general information about
-            other goods, services and events which we offer that are similar to those that you have
-            already purchased or enquired about unless You have opted not to receive such
-            information.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>To manage Your requests:</strong> To attend and manage Your requests to Us.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>For business transfers:</strong> We may use Your information to evaluate or
-            conduct a merger, divestiture, restructuring, reorganization, dissolution, or other sale
-            or transfer of some or all of Our assets, whether as a going concern or as part of
-            bankruptcy, liquidation, or similar proceeding, in which Personal Data held by Us about
-            our Service users is among the assets transferred.
-          </p>
-        </li>
-        <li>
-          <p>
-            <strong>For other purposes</strong>: We may use Your information for other purposes,
-            such as data analysis, identifying usage trends, determining the effectiveness of our
-            promotional campaigns and to evaluate and improve our Service, products, services,
-            marketing and your experience.
-          </p>
-        </li>
-      </ul>
-      <p>We may share Your personal information in the following situations:</p>
-      <ul>
-        <li>
-          <strong>With Service Providers:</strong> We may share Your personal information with
-          Service Providers to monitor and analyze the use of our Service, to contact You.
-        </li>
-        <li>
-          <strong>For business transfers:</strong> We may share or transfer Your personal
-          information in connection with, or during negotiations of, any merger, sale of Company
-          assets, financing, or acquisition of all or a portion of Our business to another company.
-        </li>
-        <li>
-          <strong>With Affiliates:</strong> We may share Your information with Our affiliates, in
-          which case we will require those affiliates to honor this Privacy Policy. Affiliates
-          include Our parent company and any other subsidiaries, joint venture partners or other
-          companies that We control or that are under common control with Us.
-        </li>
-        <li>
-          <strong>With business partners:</strong> We may share Your information with Our business
-          partners to offer You certain products, services or promotions.
-        </li>
-        <li>
-          <strong>With other users:</strong> when You share personal information or otherwise
-          interact in the public areas with other users, such information may be viewed by all users
-          and may be publicly distributed outside.
-        </li>
-        <li>
-          <strong>With Your consent</strong>: We may disclose Your personal information for any
-          other purpose with Your consent.
-        </li>
-      </ul>
-      <h3>Retention of Your Personal Data</h3>
-      <p>
-        The Company will retain Your Personal Data only for as long as is necessary for the purposes
-        set out in this Privacy Policy. We will retain and use Your Personal Data to the extent
-        necessary to comply with our legal obligations (for example, if we are required to retain
-        your data to comply with applicable laws), resolve disputes, and enforce our legal
-        agreements and policies.
-      </p>
-      <p>
-        The Company will also retain Usage Data for internal analysis purposes. Usage Data is
-        generally retained for a shorter period of time, except when this data is used to strengthen
-        the security or to improve the functionality of Our Service, or We are legally obligated to
-        retain this data for longer time periods.
-      </p>
-      <h3>Transfer of Your Personal Data</h3>
-      <p>
-        Your information, including Personal Data, is processed at the Company's operating offices
-        and in any other places where the parties involved in the processing are located. It means
-        that this information may be transferred to — and maintained on — computers located outside
-        of Your state, province, country or other governmental jurisdiction where the data
-        protection laws may differ than those from Your jurisdiction.
-      </p>
-      <p>
-        Your consent to this Privacy Policy followed by Your submission of such information
-        represents Your agreement to that transfer.
-      </p>
-      <p>
-        The Company will take all steps reasonably necessary to ensure that Your data is treated
-        securely and in accordance with this Privacy Policy and no transfer of Your Personal Data
-        will take place to an organization or a country unless there are adequate controls in place
-        including the security of Your data and other personal information.
-      </p>
-      <h3>Delete Your Personal Data</h3>
-      <p>
-        You have the right to delete or request that We assist in deleting the Personal Data that We
-        have collected about You.
-      </p>
-      <p>
-        Our Service may give You the ability to delete certain information about You from within the
-        Service.
-      </p>
-      <p>
-        You may update, amend, or delete Your information at any time by signing in to Your Account,
-        if you have one, and visiting the account settings section that allows you to manage Your
-        personal information. You may also contact Us to request access to, correct, or delete any
-        personal information that You have provided to Us.
-      </p>
-      <p>
-        Please note, however, that We may need to retain certain information when we have a legal
-        obligation or lawful basis to do so.
-      </p>
-      <h3>Disclosure of Your Personal Data</h3>
-      <h4>Business Transactions</h4>
-      <p>
-        If the Company is involved in a merger, acquisition or asset sale, Your Personal Data may be
-        transferred. We will provide notice before Your Personal Data is transferred and becomes
-        subject to a different Privacy Policy.
-      </p>
-      <h4>Law enforcement</h4>
-      <p>
-        Under certain circumstances, the Company may be required to disclose Your Personal Data if
-        required to do so by law or in response to valid requests by public authorities (e.g. a
-        court or a government agency).
-      </p>
-      <h4>Other legal requirements</h4>
-      <p>
-        The Company may disclose Your Personal Data in the good faith belief that such action is
-        necessary to:
-      </p>
-      <ul>
-        <li>Comply with a legal obligation</li>
-        <li>Protect and defend the rights or property of the Company</li>
-        <li>Prevent or investigate possible wrongdoing in connection with the Service</li>
-        <li>Protect the personal safety of Users of the Service or the public</li>
-        <li>Protect against legal liability</li>
-      </ul>
-      <h3>Security of Your Personal Data</h3>
-      <p>
-        The security of Your Personal Data is important to Us, but remember that no method of
-        transmission over the Internet, or method of electronic storage is 100% secure. While We
-        strive to use commercially acceptable means to protect Your Personal Data, We cannot
-        guarantee its absolute security.
-      </p>
-      <h2>Children's Privacy</h2>
-      <p>
-        Our Service does not address anyone under the age of 13. We do not knowingly collect
-        personally identifiable information from anyone under the age of 13. If You are a parent or
-        guardian and You are aware that Your child has provided Us with Personal Data, please
-        contact Us. If We become aware that We have collected Personal Data from anyone under the
-        age of 13 without verification of parental consent, We take steps to remove that information
-        from Our servers.
-      </p>
-      <p>
-        If We need to rely on consent as a legal basis for processing Your information and Your
-        country requires consent from a parent, We may require Your parent's consent before We
-        collect and use that information.
-      </p>
-      <h2>Links to Other Websites</h2>
-      <p>
-        Our Service may contain links to other websites that are not operated by Us. If You click on
-        a third party link, You will be directed to that third party's site. We strongly advise You
-        to review the Privacy Policy of every site You visit.
-      </p>
-      <p>
-        We have no control over and assume no responsibility for the content, privacy policies or
-        practices of any third party sites or services.
-      </p>
-      <h2>Changes to this Privacy Policy</h2>
-      <p>
-        We may update Our Privacy Policy from time to time. We will notify You of any changes by
-        posting the new Privacy Policy on this page.
-      </p>
-      <p>
-        We will let You know via email and/or a prominent notice on Our Service, prior to the change
-        becoming effective and update the &quot;Last updated&quot; date at the top of this Privacy
-        Policy.
-      </p>
-      <p>
-        You are advised to review this Privacy Policy periodically for any changes. Changes to this
-        Privacy Policy are effective when they are posted on this page.
-      </p>
-      <h2>Contact Us</h2>
-      <p>If you have any questions about this Privacy Policy, You can contact us:</p>
-      <ul>
-        <li>
-          By visiting this page on our website:{' '}
-          <a
-            href="https://jfassessoria.vercel.app/contact"
-            rel="external nofollow noopener"
-            target="_blank"
-          >
-            https://jfassessoria.vercel.app/contact
-          </a>
-        </li>
-      </ul>
+    <Stack component="article" spacing={4} sx={{ minWidth: 0 }}>
+      {PRIVACY_SECTIONS.map(({ id, title, paragraphs, items, closing }) => (
+        <Stack component="section" key={id} id={id} spacing={2} sx={{ scrollMarginTop: 32 }}>
+          <Typography component="h2" variant="h5">
+            {title}
+          </Typography>
+          {paragraphs.map((paragraph) => (
+            <Typography key={paragraph} sx={{ lineHeight: 1.8 }}>
+              {paragraph}
+            </Typography>
+          ))}
+          {items && (
+            <Box component="ul" sx={{ m: 0, pl: 3, '& li + li': { mt: 1.5 } }}>
+              {items.map((item) => (
+                <Typography component="li" key={item} sx={{ lineHeight: 1.8 }}>
+                  {item}
+                </Typography>
+              ))}
+            </Box>
+          )}
+          {closing && <Typography sx={{ lineHeight: 1.8 }}>{closing}</Typography>}
+        </Stack>
+      ))}
+      <Stack
+        component="section"
+        aria-label="Contato de privacidade"
+        spacing={1.5}
+        sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 2, bgcolor: 'background.neutral' }}
+      >
+        <Typography component="h2" variant="h5">
+          Fale sobre seus dados
+        </Typography>
+        <Typography>
+          Para dúvidas sobre privacidade, pedidos de acesso, correção, exclusão de dados ou
+          encerramento da conta:
+        </Typography>
+        <Link href={`mailto:${PRIVACY_EMAIL}`} sx={{ overflowWrap: 'anywhere' }}>
+          {PRIVACY_EMAIL}
+        </Link>
+        <Typography variant="body2" color="text.secondary">
+          Empresa responsável: 58.756.137 JOANA FOLTZ MULLER - ME.
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          CNPJ: 58.756.137/0001-50.
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Responsável legal: Joana Foltz Muller.
+        </Typography>
+      </Stack>
     </Stack>
   );
 }
