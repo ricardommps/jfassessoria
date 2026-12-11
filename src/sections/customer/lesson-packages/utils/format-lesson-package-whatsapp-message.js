@@ -84,9 +84,10 @@ export function formatLessonPackageWhatsappMessage(lessonPackage) {
   const totalLessons = Number(lessonPackage?.totalLessons ?? classes.length);
   const barterCount = classes.filter((lessonClass) => lessonClass.type === 'barter').length;
   const lessonLines = classes.map((lessonClass, index) => {
-    const lessonLine = `${index + 1}- ${formatLessonDate(
-      lessonClass.scheduledDate,
-    )}${formatLessonStatus(lessonClass)}${lessonClass.status === 'finished' ? ' ✅' : ''}`;
+    const time = lessonClass.scheduledTime ? String(lessonClass.scheduledTime).slice(0, 5) : '';
+    const lessonLine = `${index + 1}- ${formatLessonDate(lessonClass.scheduledDate)}${
+      time ? ` às ${time}` : ''
+    }${formatLessonStatus(lessonClass)}${lessonClass.status === 'finished' ? ' ✅' : ''}`;
     const notes = String(lessonClass.notes || '').trim();
 
     return notes ? `${lessonLine}\n${notes}` : lessonLine;
