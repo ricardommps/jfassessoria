@@ -1,4 +1,4 @@
-import { Barlow, Public_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 
 // ----------------------------------------------------------------------
 
@@ -24,16 +24,18 @@ export function responsiveFontSizes({ sm, md, lg }) {
   };
 }
 
-export const primaryFont = Public_Sans({
-  weight: ['400', '500', '600', '700', '800'],
-  subsets: ['latin'],
+export const primaryFont = localFont({
+  src: './fonts/public-sans-latin-variable.woff2',
+  weight: '400 800',
+  style: 'normal',
   display: 'swap',
   fallback: ['Helvetica', 'Arial', 'sans-serif'],
 });
 
-export const secondaryFont = Barlow({
-  weight: ['900'],
-  subsets: ['latin'],
+export const secondaryFont = localFont({
+  src: './fonts/barlow-latin-900.woff2',
+  weight: '900',
+  style: 'normal',
   display: 'swap',
   fallback: ['Helvetica', 'Arial', 'sans-serif'],
 });
@@ -41,7 +43,7 @@ export const secondaryFont = Barlow({
 // ----------------------------------------------------------------------
 
 // LEARN MORE
-// https://nextjs.org/docs/basic-features/font-optimization#google-fonts
+// https://nextjs.org/docs/app/api-reference/components/font#local-fonts
 
 export const typography = {
   fontFamily: primaryFont.style.fontFamily,
