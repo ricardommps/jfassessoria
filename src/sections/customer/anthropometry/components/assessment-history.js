@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useRouter } from 'src/routes/hook';
 import { paths } from 'src/routes/paths';
 import { getAnthropometryHistory } from 'src/services/anthropometry.service';
+import { fDateTime } from 'src/utils/format-time';
 
 import { apiErrorMessage, formatAssessmentDate } from '../utils/assessment-form';
 
@@ -64,6 +65,7 @@ export default function AssessmentHistory({ customerId }) {
               <TableCell>Data</TableCell>
               <TableCell>Versão</TableCell>
               <TableCell>Status</TableCell>
+              <TableCell>Última atualização</TableCell>
               <TableCell align="right">Ações</TableCell>
             </TableRow>
           </TableHead>
@@ -82,6 +84,9 @@ export default function AssessmentHistory({ customerId }) {
                     }
                     color={item.status === 'published' ? 'success' : 'default'}
                   />
+                </TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  {item.updatedAt ? fDateTime(item.updatedAt, 'dd/MM/yyyy HH:mm') : '—'}
                 </TableCell>
                 <TableCell align="right">
                   <Button
