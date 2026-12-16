@@ -21,7 +21,7 @@ export default function PrivacyView() {
           </Typography>
           <Typography color="text.secondary">Foltz Assessoria Esportiva</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Última atualização: 11 de dezembro de 2026
+            Última atualização: 16 de dezembro de 2026
           </Typography>
         </Box>
         <Typography sx={{ maxWidth: 800, lineHeight: 1.8 }}>
